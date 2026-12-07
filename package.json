@@ -1,0 +1,9 @@
+{
+  "name": "ticodev-cr",
+  "version": "1.0.0",
+  "description": "Plataforma neón interactiva exclusiva para programadores y empresas tech en Costa Rica",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

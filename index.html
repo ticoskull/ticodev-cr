@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TicoDev CR // Red Neón de Programadores en Costa Rica</title>
+  <meta name="description" content="Plataforma exclusiva para programadores en Costa Rica: aplica a vacantes tech, sube demos interactivos de tu trabajo y sigue cada etapa de tu proceso." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fondo interactivo con canvas de red neón y resplandor del cursor -->
+  <canvas id="neon-canvas" aria-hidden="true"></canvas>
+  <div id="cursor-glow" aria-hidden="true"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- Barra de navegación principal -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#vacantes" class="brand" data-nav="vacantes">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="9" stroke="url(#gradLogo)" stroke-width="2.2" />
+            <path d="M13 13L8.5 18L13 23M23 13L27.5 18L23 23M20 11L16 25" stroke="url(#gradLogo)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="gradLogo" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00F5D4" />
+                <stop offset="0.5" stop-color="#8B5CF6" />
+                <stop offset="1" stop-color="#FF2A85" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>TicoDev<span class="neon-cyan">.cr</span></strong>
+          <small>SOLO PROGRAMADORES CR</small>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Secciones principales">
+        <button class="nav-tab active" data-tab="vacantes" role="tab" aria-selected="true">
+          <span class="tab-dot"></span> Vacantes
+        </button>
+        <button class="nav-tab" data-tab="proceso" role="tab" aria-selected="false">
+          <span class="tab-dot"></span> Mi Proceso
+          <span class="badge-count" id="nav-apps-count">0</span>
+        </button>
+        <button class="nav-tab" data-tab="demos" role="tab" aria-selected="false">
+          <span class="tab-dot"></span> Demos CR
+        </button>
+        <button class="nav-tab" data-tab="empresas" role="tab" aria-selected="false">
+          <span class="tab-dot"></span> Portal Empresas
+        </button>
+        <span class="nav-indicator" aria-hidden="true"></span>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="cr-pill" title="Plataforma exclusiva para talento residente o disponible en Costa Rica">
+          <span class="cr-flag" aria-hidden="true"></span>
+          <span>Costa Rica</span>
+        </div>
+        <button class="btn btn-neon-outline btn-sm" id="btn-quick-demo">
+          + Subir Demo
+        </button>
+        <div id="auth-guest-controls">
+          <button class="btn btn-neon-primary btn-sm" id="btn-open-login">
+            Iniciar Sesión
+          </button>
+        </div>
+        <div id="auth-user-controls" class="user-session-pill" hidden>
+          <span class="role-badge" id="nav-user-role">DEV CR</span>
+          <span class="user-session-name" id="nav-user-name">Usuario</span>
+          <button class="btn-logout" id="btn-logout" title="Cerrar sesión">Salir</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero dinámico -->
+  <main class="main-container">
+    <section class="hero reveal-on-load">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="pulse-ring"></span>
+          <span>ECOSISTEMA TECH COSTA RICA · 7 PROVINCIAS · 100% DEV</span>
+        </div>
+        <h1 class="hero-title">
+          Código <span class="gradient-text">Pura Vida</span>.<br />
+          Demuestra tu talento en vivo.
+        </h1>
+        <p class="hero-subtitle">
+          La primera plataforma exclusiva para programadores en Costa Rica donde aplicas con
+          <strong>demos reales de tu trabajo</strong>, sigues cada etapa de tu proceso en tiempo real y conectas con empresas tech del país.
+        </p>
+
+        <div class="hero-cta-row">
+          <button class="btn btn-neon-primary" data-jump="vacantes">
+            Explorar Vacantes Tech
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button class="btn btn-glass" data-jump="empresas">
+            Publicar Vacante (Empresa)
+          </button>
+          <button class="btn btn-ghost-neon" id="btn-hero-playground">
+            Probar Editor de Demo
+          </button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-jobs">0</span>
+            <span class="stat-label">Vacantes activas en CR</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-demos">0</span>
+            <span class="stat-label">Demos interactivos</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-apps">0</span>
+            <span class="stat-label">Procesos en curso</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta terminal interactiva en el Hero -->
+      <div class="hero-visual">
+        <div class="cyber-terminal tilt-card">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="terminal-title">pipeline-tico.ts — live</span>
+            <span class="terminal-badge">CR-ONLY</span>
+          </div>
+          <div class="terminal-body">
+            <pre><code id="hero-code-preview"><span class="c-muted">// Proceso transparente para devs en CR</span>
+<span class="c-purple">const</span> <span class="c-cyan">candidato</span> = {
+  ubicacion: <span class="c-green">"Heredia, Costa Rica"</span>,
+  stack: [<span class="c-green">"TypeScript"</span>, <span class="c-green">"React"</span>, <span class="c-green">"Node.js"</span>],
+  demo: <span class="c-pink">"https://demo.ticodev.cr/live"</span>,
+  etapaActual: <span class="c-amber">"02. Revisión Técnica del Demo"</span>
+};
+
+<span class="c-purple">await</span> <span class="c-cyan">avanzarCandidatura</span>(candidato);</code></pre>
+            <div class="mini-pipeline">
+              <div class="mini-step done">
+                <span class="mini-node">01</span>
+                <span>Demo Enviado</span>
+              </div>
+              <div class="mini-line active"></div>
+              <div class="mini-step active">
+                <span class="mini-node">02</span>
+                <span>Revisión Tech</span>
+              </div>
+              <div class="mini-line"></div>
+              <div class="mini-step">
+                <span class="mini-node">03</span>
+                <span>Live Coding</span>
+              </div>
+              <div class="mini-line"></div>
+              <div class="mini-step">
+                <span class="mini-node">04</span>
+                <span>Oferta</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTENEDOR DE VISTAS CON TRANSICIÓN -->
+    <div class="views-wrapper">
+      <!-- VISTA 1: VACANTES -->
+      <section id="view-vacantes" class="view-panel active" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Vacantes para Programadores en Costa Rica</h2>
+            <p class="section-desc">Filtra por provincia, modalidad o stack. Cada vacante muestra el flujo exacto de evaluación.</p>
+          </div>
+          <div class="filter-summary" id="filter-summary">Mostrando todas las vacantes</div>
+        </div>
+
+        <div class="filters-bar glass-panel">
+          <div class="search-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="search-jobs" placeholder="Buscar puesto, tecnología (React, Python, Go, AWS) o empresa..." />
+          </div>
+
+          <select id="filter-province" aria-label="Filtrar por provincia">
+            <option value="all">Todas las provincias (CR)</option>
+            <option value="San José">San José</option>
+            <option value="Heredia">Heredia</option>
+            <option value="Alajuela">Alajuela</option>
+            <option value="Cartago">Cartago</option>
+            <option value="Guanacaste">Guanacaste</option>
+            <option value="Puntarenas">Puntarenas</option>
+            <option value="Limón">Limón</option>
+          </select>
+
+          <select id="filter-modality" aria-label="Filtrar por modalidad">
+            <option value="all">Toda modalidad</option>
+            <option value="Remoto CR">Remoto CR</option>
+            <option value="Híbrido GAM">Híbrido GAM</option>
+            <option value="Presencial">Presencial</option>
+          </select>
+
+          <select id="filter-level" aria-label="Filtrar por nivel">
+            <option value="all">Todos los niveles</option>
+            <option value="Junior">Junior</option>
+            <option value="Mid">Mid</option>
+            <option value="Senior">Senior</option>
+            <option value="Lead">Lead / Staff</option>
+          </select>
+        </div>
+
+        <div class="stack-chips" id="stack-chips">
+          <button class="chip active" data-stack="all">Todos</button>
+          <button class="chip" data-stack="React">React</button>
+          <button class="chip" data-stack="TypeScript">TypeScript</button>
+          <button class="chip" data-stack="Node.js">Node.js</button>
+          <button class="chip" data-stack="Python">Python</button>
+          <button class="chip" data-stack="Go">Go</button>
+          <button class="chip" data-stack="AWS">AWS</button>
+          <button class="chip" data-stack="Flutter">Flutter</button>
+          <button class="chip" data-stack="Rust">Rust</button>
+        </div>
+
+        <div class="jobs-grid" id="jobs-grid"></div>
+      </section>
+
+      <!-- VISTA 2: MI PROCESO (SEGUIMIENTO DE APLICACIONES) -->
+      <section id="view-proceso" class="view-panel" role="tabpanel" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Seguimiento de tu Proceso en Tiempo Real</h2>
+            <p class="section-desc">Visualiza en qué etapa está cada candidatura, el demo que subiste y los comentarios del equipo técnico.</p>
+          </div>
+          <button class="btn btn-neon-outline btn-sm" id="btn-go-apply-from-process">
+            + Aplicar a otra vacante
+          </button>
+        </div>
+
+        <!-- Explicación interactiva del flujo estándar CR -->
+        <div class="process-legend glass-panel">
+          <div class="legend-step">
+            <span class="legend-num c-cyan">01</span>
+            <div>
+              <strong>Postulación + Demo</strong>
+              <p>Envías tu perfil CR y un demo real (archivo, enlace o código en vivo).</p>
+            </div>
+          </div>
+          <div class="legend-step">
+            <span class="legend-num c-purple">02</span>
+            <div>
+              <strong>Revisión Técnica</strong>
+              <p>Ingenieros de la empresa prueban tu demo y revisan tu arquitectura.</p>
+            </div>
+          </div>
+          <div class="legend-step">
+            <span class="legend-num c-pink">03</span>
+            <div>
+              <strong>Entrevista / Live Coding</strong>
+              <p>Conversación técnica sobre decisiones de diseño y prueba práctica.</p>
+            </div>
+          </div>
+          <div class="legend-step">
+            <span class="legend-num c-green">04</span>
+            <div>
+              <strong>Oferta Pura Vida</strong>
+              <p>Propuesta salarial transparente en CRC o USD y fecha de ingreso.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="applications-list" id="applications-list"></div>
+      </section>
+
+      <!-- VISTA 3: GALERÍA DE DEMOS CR -->
+      <section id="view-demos" class="view-panel" role="tabpanel" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Showcase de Demos — Talento en Costa Rica</h2>
+            <p class="section-desc">Explora demos reales creados por devs ticos: código en vivo, videos, capturas y prototipos web.</p>
+          </div>
+          <button class="btn btn-neon-primary btn-sm" id="btn-open-standalone-demo">
+            + Publicar Demo en Showcase
+          </button>
+        </div>
+
+        <div class="demos-grid" id="demos-grid"></div>
+      </section>
+
+      <!-- VISTA 4: PORTAL DE EMPRESAS -->
+      <section id="view-empresas" class="view-panel" role="tabpanel" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Portal para Empresas Tech en Costa Rica</h2>
+            <p class="section-desc">Publica nuevas vacantes exclusivas para programadores en CR, revisa sus demos y avanza su estado en el proceso.</p>
+          </div>
+        </div>
+
+        <div class="company-layout">
+          <!-- Formulario para postular una vacante -->
+          <form id="company-job-form" class="glass-panel neon-form">
+            <div class="form-header">
+              <span class="tag-pill cyan">NUEVA VACANTE CR</span>
+              <h3>Postular candidatura / vacante de empresa</h3>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="comp-name">Empresa *</label>
+                <input type="text" id="comp-name" required placeholder="Ej: Arenal Cloud Labs" />
+              </div>
+              <div class="field">
+                <label for="comp-province">Provincia en CR *</label>
+                <select id="comp-province" required>
+                  <option value="San José">San José</option>
+                  <option value="Heredia">Heredia</option>
+                  <option value="Alajuela">Alajuela</option>
+                  <option value="Cartago">Cartago</option>
+                  <option value="Guanacaste">Guanacaste</option>
+                  <option value="Puntarenas">Puntarenas</option>
+                  <option value="Limón">Limón</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="comp-title">Título del puesto *</label>
+                <input type="text" id="comp-title" required placeholder="Ej: Senior Full-Stack Engineer" />
+              </div>
+              <div class="field">
+                <label for="comp-level">Nivel *</label>
+                <select id="comp-level" required>
+                  <option value="Junior">Junior</option>
+                  <option value="Mid">Mid</option>
+                  <option value="Senior" selected>Senior</option>
+                  <option value="Lead">Lead / Staff</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="comp-modality">Modalidad *</label>
+                <select id="comp-modality" required>
+                  <option value="Remoto CR">Remoto CR</option>
+                  <option value="Híbrido GAM">Híbrido GAM</option>
+                  <option value="Presencial">Presencial</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="comp-salary">Rango salarial (CRC o USD) *</label>
+                <input type="text" id="comp-salary" required placeholder="Ej: $4,200 - $5,500 / mes" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="comp-stack">Tecnologías requeridas (separadas por coma) *</label>
+              <input type="text" id="comp-stack" required placeholder="Ej: TypeScript, React, Node.js, PostgreSQL" />
+            </div>
+
+            <div class="field">
+              <label for="comp-demo-prompt">Reto o tipo de demo sugerido *</label>
+              <input type="text" id="comp-demo-prompt" required placeholder="Ej: Sube un mini dashboard interactivo o enlace a tu repo con tests" />
+            </div>
+
+            <div class="field">
+              <label for="comp-desc">Descripción del rol y proceso *</label>
+              <textarea id="comp-desc" rows="3" required placeholder="Describe el equipo, proyecto y qué evalúan en las 4 etapas..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-neon-primary btn-full">
+              Publicar Vacante en TicoDev CR
+            </button>
+          </form>
+
+          <!-- Panel de gestión de candidatos y sus demos -->
+          <div class="glass-panel company-candidates-panel">
+            <div class="form-header">
+              <span class="tag-pill pink">EVALUACIÓN EN VIVO</span>
+              <h3>Candidatos y Demos Recibidos</h3>
+              <p class="panel-sub">Haz clic en avanzar etapa para actualizar el proceso del programador en tiempo real.</p>
+            </div>
+            <div id="company-applicants-list" class="company-applicants-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: APLICAR A VACANTE + SUBIR DEMO -->
+  <div class="modal-backdrop" id="apply-modal" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title">
+      <button class="modal-close" data-close-modal="apply-modal" aria-label="Cerrar">&times;</button>
+
+      <div class="modal-header">
+        <span class="tag-pill cyan" id="apply-job-company">EMPRESA</span>
+        <h2 id="apply-modal-title">Aplicar a Vacante</h2>
+        <p id="apply-job-meta" class="modal-meta"></p>
+      </div>
+
+      <div class="apply-job-brief" id="apply-job-brief"></div>
+
+      <form id="apply-form" class="neon-form">
+        <input type="hidden" id="apply-job-id" />
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="dev-name">Tu nombre completo *</label>
+            <input type="text" id="dev-name" required placeholder="Ej: Sofía Mora Vargas" />
+          </div>
+          <div class="field">
+            <label for="dev-province">Provincia en Costa Rica *</label>
+            <select id="dev-province" required>
+              <option value="San José">San José</option>
+              <option value="Heredia">Heredia</option>
+              <option value="Alajuela">Alajuela</option>
+              <option value="Cartago">Cartago</option>
+              <option value="Guanacaste">Guanacaste</option>
+              <option value="Puntarenas">Puntarenas</option>
+              <option value="Limón">Limón</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="dev-email">Correo electrónico *</label>
+            <input type="email" id="dev-email" required placeholder="sofia@ticodev.cr" />
+          </div>
+          <div class="field">
+            <label for="dev-github">GitHub / Portafolio *</label>
+            <input type="url" id="dev-github" required placeholder="https://github.com/usuario" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dev-stack">Tu stack principal (separado por comas) *</label>
+          <input type="text" id="dev-stack" required placeholder="React, TypeScript, Node.js, Docker" />
+        </div>
+
+        <!-- Selector de tipo de DEMO -->
+        <div class="demo-uploader-box">
+          <div class="demo-box-header">
+            <div>
+              <strong>Sube un Demo de tu Trabajo *</strong>
+              <p>Elige cómo quieres mostrar tu código o prototipo al equipo técnico</p>
+            </div>
+            <div class="demo-mode-switch" role="tablist">
+              <button type="button" class="demo-mode-btn active" data-demo-mode="file">Archivo / Video</button>
+              <button type="button" class="demo-mode-btn" data-demo-mode="code">Código en Vivo</button>
+              <button type="button" class="demo-mode-btn" data-demo-mode="link">Enlace Live</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="demo-title">Título del demo *</label>
+            <input type="text" id="demo-title" required placeholder="Ej: Motor de búsqueda neón con caché en memoria" />
+          </div>
+
+          <!-- Modo 1: Archivo / Video / Imagen -->
+          <div id="demo-panel-file" class="demo-subpanel active">
+            <div class="dropzone" id="demo-dropzone">
+              <input type="file" id="demo-file-input" accept="video/*,image/*,.html,.htm" hidden />
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p><strong>Arrastra tu demo aquí</strong> o haz clic para seleccionarlo</p>
+              <small>Soporta video (.mp4, .webm), captura (.png, .jpg, .gif) o prototipo (.html)</small>
+            </div>
+            <div id="demo-file-preview" class="demo-preview-box" hidden></div>
+          </div>
+
+          <!-- Modo 2: Código en Vivo -->
+          <div id="demo-panel-code" class="demo-subpanel" hidden>
+            <div class="code-playground-grid">
+              <div class="code-editor-col">
+                <div class="editor-toolbar">
+                  <span>HTML / CSS / JS Interactivo</span>
+                  <button type="button" class="btn-mini" id="btn-load-sample-code">Cargar plantilla neón</button>
+                </div>
+                <textarea id="demo-code-input" rows="8" spellcheck="false"></textarea>
+              </div>
+              <div class="code-preview-col">
+                <div class="editor-toolbar">
+                  <span>Vista Previa en Vivo</span>
+                  <button type="button" class="btn-mini" id="btn-run-code">Ejecutar ▶</button>
+                </div>
+                <iframe id="demo-code-iframe" sandbox="allow-scripts" title="Vista previa del demo de código"></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modo 3: Enlace Live -->
+          <div id="demo-panel-link" class="demo-subpanel" hidden>
+            <div class="field">
+              <label for="demo-live-url">URL del demo desplegado, CodeSandbox, Vercel o Loom</label>
+              <input type="url" id="demo-live-url" placeholder="https://mi-proyecto-cr.vercel.app" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dev-notes">Nota técnica para la empresa</label>
+          <textarea id="dev-notes" rows="2" placeholder="Explica brevemente qué resuelve tu demo o qué decisiones técnicas tomaste..."></textarea>
+        </div>
+
+        <div class="cr-confirm-check">
+          <input type="checkbox" id="dev-cr-confirm" required checked />
+          <label for="dev-cr-confirm">Confirmo que resido o tengo autorización legal para trabajar como programador/a en Costa Rica.</label>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-glass" data-close-modal="apply-modal">Cancelar</button>
+          <button type="submit" class="btn btn-neon-primary">Enviar Postulación y Demo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VISOR INTERACTIVO DE DEMO -->
+  <div class="modal-backdrop" id="demo-viewer-modal" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+      <button class="modal-close" data-close-modal="demo-viewer-modal" aria-label="Cerrar">&times;</button>
+      <div class="modal-header">
+        <span class="tag-pill purple" id="viewer-author">AUTOR · CR</span>
+        <h2 id="viewer-title">Demo Interactivo</h2>
+        <p id="viewer-subtitle" class="modal-meta"></p>
+      </div>
+      <div id="viewer-stage" class="viewer-stage"></div>
+      <div class="viewer-footer" id="viewer-footer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: INICIO DE SESIÓN Y REGISTRO PROTEGIDO -->
+  <div class="modal-backdrop" id="auth-modal" hidden>
+    <div class="modal-dialog modal-auth" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <button class="modal-close" data-close-modal="auth-modal" aria-label="Cerrar">&times;</button>
+
+      <div class="modal-header">
+        <span class="tag-pill cyan">ACCESO PROTEGIDO · SCRYPT + SESSION</span>
+        <h2 id="auth-modal-title">Tu Cuenta en TicoDev CR</h2>
+        <p class="modal-meta">Protege tus datos personales, tus demos y el seguimiento privado de tus candidaturas.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Iniciar Sesión</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Crear Cuenta CR</button>
+      </div>
+
+      <div id="auth-error-banner" class="auth-error-banner" hidden></div>
+
+      <!-- Formulario Login -->
+      <form id="login-form" class="neon-form">
+        <div class="field">
+          <label for="login-email">Correo electrónico *</label>
+          <input type="email" id="login-email" required placeholder="tu-correo@ticodev.cr" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Contraseña *</label>
+          <div class="password-input-wrap">
+            <input type="password" id="login-password" required placeholder="Mínimo 8 caracteres" autocomplete="current-password" />
+            <button type="button" class="toggle-pass-btn" data-toggle-pass="login-password" aria-label="Mostrar u ocultar contraseña">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-neon-primary btn-full">Entrar a mi Cuenta</button>
+
+        <div class="demo-accounts-box">
+          <span>Cuentas de prueba rápida:</span>
+          <div class="demo-accounts-btns">
+            <button type="button" class="btn-mini" id="btn-fill-dev">Usar Demo Programador</button>
+            <button type="button" class="btn-mini" id="btn-fill-company">Usar Demo Empresa</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Formulario Registro -->
+      <form id="register-form" class="neon-form" hidden>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="reg-role">Tipo de cuenta *</label>
+            <select id="reg-role" required>
+              <option value="dev">Programador en Costa Rica</option>
+              <option value="company">Empresa Tech en Costa Rica</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reg-province">Provincia en CR *</label>
+            <select id="reg-province" required>
+              <option value="San José">San José</option>
+              <option value="Heredia">Heredia</option>
+              <option value="Alajuela">Alajuela</option>
+              <option value="Cartago">Cartago</option>
+              <option value="Guanacaste">Guanacaste</option>
+              <option value="Puntarenas">Puntarenas</option>
+              <option value="Limón">Limón</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="reg-name">Nombre completo *</label>
+          <input type="text" id="reg-name" required placeholder="Ej: Esteban Fallas" autocomplete="name" />
+        </div>
+
+        <div class="field" id="reg-company-wrap" hidden>
+          <label for="reg-company-name">Nombre de la empresa en CR *</label>
+          <input type="text" id="reg-company-name" placeholder="Ej: Poás Software Studio" />
+        </div>
+
+        <div class="field">
+          <label for="reg-email">Correo electrónico *</label>
+          <input type="email" id="reg-email" required placeholder="correo@ejemplo.cr" autocomplete="email" />
+        </div>
+
+        <div class="field">
+          <label for="reg-password">Contraseña segura (mín. 8 caracteres) *</label>
+          <div class="password-input-wrap">
+            <input type="password" id="reg-password" required minlength="8" placeholder="Usa letras, números y símbolos" autocomplete="new-password" />
+            <button type="button" class="toggle-pass-btn" data-toggle-pass="reg-password" aria-label="Mostrar u ocultar contraseña">👁</button>
+          </div>
+          <div class="strength-bar-wrap" aria-hidden="true">
+            <div class="strength-bar-fill" id="reg-strength-bar"></div>
+          </div>
+          <small class="strength-label" id="reg-strength-label">Seguridad de contraseña: —</small>
+        </div>
+
+        <button type="submit" class="btn btn-neon-primary btn-full">Crear Cuenta Protegida</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>TicoDev.cr</strong> — Comunidad y bolsa de talento exclusiva para programadores en Costa Rica.</span>
+      <span class="footer-right">Hecho con ⚡ Neón &amp; Código desde CR</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
